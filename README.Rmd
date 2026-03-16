@@ -1,0 +1,39 @@
+---
+output: github_document
+bibliography: bib.bib
+---
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%"
+)
+```
+
+# opin <img src="man/figures/logo.png" align="right" alt="" width="120" />
+
+<!-- badges: start -->
+<!-- badges: end -->
+
+`opin` is an R package used for decomposing aggregate change in public opinion data into three constituent parts. In its current version, `opin` allows researchers to:
+
+- Decompose the overall change in public opinion estimates into composition effects (changing group shares), within-group change (groups shifting their outcomes), and an interaction effect between the two,
+- Handle group entry and exit across time periods,
+- Plot the decomposition results as stacked bar charts across time.
+
+I rely on @beheim2012 and @sobchuk2025 for this strategy.
+
+## Installation
+
+You can install the development version of `opin` from Github with:
+
+```r
+# install.packages("devtools")
+devtools::install_github("tkeskinturk/opin")
+```
+
+## References
+

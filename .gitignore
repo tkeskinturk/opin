@@ -1,0 +1,9 @@
+/.claude
+.quarto
+.Rhistory
+.Rproj.user
+.RData
+.httr-oauth
+.DS_Store
+docs/
+docs

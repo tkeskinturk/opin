@@ -1,0 +1,20 @@
+Package: opin
+Title: Decompose Aggregate Change in Public Opinion Data
+Version: 0.1.0
+Authors@R:
+    person("Turgut", "Keskintürk", , "turgut.keskinturk@duke.edu", role = c("aut", "cre"))
+Description: Provides convenience functions to decompose aggregate change in public opinion into composition effects, within-group change, and interaction effects.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Suggests:
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    tidyverse
+BugReports: https://github.com/tkeskinturk/opin/issues
+Config/testthat/edition: 3
+URL: https://tkeskinturk.github.io/opin/
+VignetteBuilder: knitr

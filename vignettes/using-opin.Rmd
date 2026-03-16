@@ -1,0 +1,125 @@
+---
+title: "Using the opin Package"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Using the opin Package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.align = 'center',
+  dpi = 500,
+  out.width = "90%",
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Motivation
+
+When public opinion changes over time, there may be three mechanisms driving it: 
+
+- the *mix* of cohorts among the population may be changing, 
+- the groups *themselves* may be changing their opinions, or 
+- both may be happening simultaneously in ways that intensify a specific trend.
+
+`opin` decomposes aggregate change exactly into these three components, which is useful for understanding the mechanisms behind trends in public opinion.
+
+# Illustration
+
+## Data Preparation
+
+I use the General Social Survey variable `racmar` (approval of interracial marriage) to illustrate this approach. The `gssr` package provides the data. 
+
+First, let's prepare the data for analysis:
+
+```{r data-prep}
+library(opin)
+library(tidyverse)
+
+## install gssr if not available
+if (!requireNamespace("gssr", quietly = TRUE)) {
+  install.packages("gssr", repos = c("https://kjhealy.r-universe.dev", "https://cloud.r-project.org"))
+}
+library(gssr)
+
+## load GSS data
+data("gss_all", package = "gssr")
+
+## wrangle
+d <- gss_all |>
+  select(period = year, cohort, racmar, wt = wtssps) |>
+  drop_na() |>
+  mutate(
+    ## 1 = favor law against racial intermarriage
+    racmar = if_else(racmar == 2, 0L, 1L),
+    ## choosing 5-year bands for period and cohort values
+    period = floor(period / 5) * 5,
+    cohort = floor(cohort / 5) * 5
+  )
+```
+
+Next, I compute the cohort-level weighted means and population shares. This is the raw data I need for the algebraic decomposition step in the next section.
+
+```{r summarize}
+s <- d |>
+  summarise(
+    y = weighted.mean(racmar, wt),
+    n = n(),
+    .by = c(period, cohort)
+  ) |>
+  mutate(share = n / sum(n), .by = period) |>
+  arrange(period, cohort)
+
+## illustrate how the data looks
+print(s)
+```
+
+## Decomposition
+
+We can now decompose aggregate change into three components.
+
+```{r decompose}
+
+## apply
+res <- decomp(
+  data  = s,
+  tname = "period",
+  gname = "cohort",
+  yname = "y",
+  sname = "share"
+)
+
+## print
+res |> glimpse()
+```
+
+Each row decomposes the change between consecutive 5-year periods into:
+
+- **C**: composition effect (cohort entry, cohort exit, and cohort share changes),
+- **W**: within-cohort attitude change (average change for a cohort compared to previous year),
+- **R**: interaction of **C** and **W**.
+
+## Plotting
+
+`opin` provides a lightweight function to represent the trends over time:
+
+```{r plot}
+decompPlot(res)
+```
+
+The bars show how much of each period's change comes from *composition* (cohort replacement), *within-group attitude change*, and their *interaction*. The line traces the aggregate approval rate.
+
+# Warnings and Notes
+
+The decomposition is exact, but its interpretation depends on several assumptions: 
+
+(a) that within-group entry and exit processes are independent of individual outcomes, 
+(b) that group boundaries are stable and exogenous, and 
+(c) that group-level means and shares are measured without error.
+
+These assumptions are unlikely to hold perfectly in most applications, so the exercise should be interpreted as a descriptive look into the data.
